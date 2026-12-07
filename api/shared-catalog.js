@@ -1,4 +1,5 @@
 import { approvedCatalog, isCatalogReleased, productsForProgram } from "../lib/shared-catalog.js";
+import { loadCatalogSnapshot } from "../lib/catalog-storage.js";
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store, max-age=0");
   res.setHeader("Vary", "Origin");
@@ -9,8 +10,8 @@ export default async function handler(req, res) {
   const options = {releaseAt:process.env.DOMAIN_CATALOG_RELEASE_AT, approved:process.env.DOMAIN_CATALOG_APPROVED==="true"};
   if (!isCatalogReleased(options)) return res.status(404).json({available:false});
   try {
-    // Server-only configuration. For larger catalogs replace this source with a verified private storage adapter.
-    const products = approvedCatalog(JSON.parse(process.env.DOMAIN_CATALOG_JSON || "null"), options);
+    // The release gate above must pass before reading or decoding private configuration.
+    const products = approvedCatalog(loadCatalogSnapshot(), options);
     const program = req.query?.program;
     if (program !== undefined && (typeof program !== "string" || !["planting","selector","fertility","feed","planner","timmy"].includes(program))) return res.status(400).json({available:false});
     return res.status(200).json({available:true,products:program ? productsForProgram(products,program):products});

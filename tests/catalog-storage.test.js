@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
+import {loadCatalogSnapshot} from "../lib/catalog-storage.js";
+const snapshot={releaseAt:"2030-01-01T00:00:00Z",products:[{id:"sample",name:"Example Seed",category:"seed"}]};
+const packed=gzipSync(JSON.stringify(snapshot)).toString("base64");
+test("read compressed catalog",()=>assert.deepEqual(loadCatalogSnapshot({DOMAIN_CATALOG_GZIP_BASE64:packed}),snapshot));
+test("keep JSON compatibility",()=>assert.deepEqual(loadCatalogSnapshot({DOMAIN_CATALOG_JSON:JSON.stringify(snapshot)}),snapshot));
+test("no source or both sources fail closed",()=>{assert.throws(()=>loadCatalogSnapshot({}));assert.throws(()=>loadCatalogSnapshot({DOMAIN_CATALOG_GZIP_BASE64:packed,DOMAIN_CATALOG_JSON:"{}"}));});
+test("invalid base64, gzip and JSON are rejected",()=>{for(const s of ["bad!","aaaa",gzipSync("not json").toString("base64")])assert.throws(()=>loadCatalogSnapshot({DOMAIN_CATALOG_GZIP_BASE64:s}));});
+test("decompression output is bounded",()=>assert.throws(()=>loadCatalogSnapshot({DOMAIN_CATALOG_GZIP_BASE64:gzipSync("a".repeat(512*1024+1)).toString("base64")})));

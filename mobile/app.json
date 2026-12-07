@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Domain Habitat",
+    "slug": "domain-habitat",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.domainoutdoor.habitat",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.domainoutdoor.habitat"
+    },
+    "extra": {
+      "releaseChannel": "development-demo"
+    }
+  }
+}
